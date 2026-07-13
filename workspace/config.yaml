@@ -1,0 +1,25 @@
+model:
+  provider: deepseek
+  default: deepseek-v4-pro
+  base_url: https://api.deepseek.com/v1
+terminal:
+  backend: local
+  cwd: D:\tmp\RuyiHermesAgent
+  output_dir: D:\tmp\RuyiHermesAgent\output
+  env_passthrough:
+    - HERMES_OUTPUT_DIR
+platforms:
+  api_server:
+    port: 8642
+    enabled: true
+mcp_servers: {}
+display:
+  tool_progress: all
+agent:
+  verify_on_stop: false
+plugins:
+  enabled: []
+_config_version: 33
+onboarding:
+  seen:
+    tool_progress_prompt: true

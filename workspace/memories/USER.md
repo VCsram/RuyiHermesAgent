@@ -1,0 +1,1 @@
+Prefers game simulators and interactive tools in "fun mode" by default: generous resources (999+ pulls, abundant currency), rich multi-phase animations (flash, particles, portal, reveal), and comprehensive content pools. Does NOT want realistic economy constraints — make it a playground first, add hardcore mode only if asked.
