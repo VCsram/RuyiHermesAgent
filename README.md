@@ -1,263 +1,358 @@
+# RuyiHermesAgent
+
+基于 [Nous Research Hermes Agent](https://github.com/NousResearch/Hermes-Agent) 的**便携部署版**：源码、运行时数据、Agent 生成物分层管理，复制整个目录即可在新机器复现环境。支持 **终端 TUI** 与 **桌面 GUI** 两种交互方式。
+
+| 组件 | 版本 |
+|------|------|
+| Hermes Agent（Python） | 0.18.2 |
+| Hermes Desktop（Electron） | 0.17.0 |
+| Python | 3.11.x |
+| Node.js | ≥ 20 |
+
 <p align="center">
-  <img src="assets/banner.png" alt="Hermes Agent" width="100%">
+  <img src="docs/icon/hermes-icon.png" alt="Hermes 桌面图标" width="128">
+  <br>
+  <sub>桌面快捷方式图标 · 双击即可启动</sub>
 </p>
-
-# Hermes Agent ☤
-<p align="center">
-  <a href="https://hermes-agent.nousresearch.com/">Hermes Agent</a> | <a href="https://hermes-agent.nousresearch.com/">Hermes Desktop</a>
-</p>
-<p align="center">
-  <a href="https://hermes-agent.nousresearch.com/docs/"><img src="https://img.shields.io/badge/Docs-hermes--agent.nousresearch.com-FFD700?style=for-the-badge" alt="Documentation"></a>
-  <a href="https://discord.gg/NousResearch"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://github.com/NousResearch/hermes-agent/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License: MIT"></a>
-  <a href="https://nousresearch.com"><img src="https://img.shields.io/badge/Built%20by-Nous%20Research-blueviolet?style=for-the-badge" alt="Built by Nous Research"></a>
-  <a href="README.zh-CN.md"><img src="https://img.shields.io/badge/Lang-中文-red?style=for-the-badge" alt="中文"></a>
-  <a href="README.ur-pk.md"><img src="https://img.shields.io/badge/Lang-اردو-green?style=for-the-badge" alt="اردو"></a>
-  <a href="README.es.md"><img src="https://img.shields.io/badge/Lang-Español-orange?style=for-the-badge" alt="Español"></a>
-</p>
-
-**The self-improving AI agent built by [Nous Research](https://nousresearch.com).** It's the only agent with a built-in learning loop — it creates skills from experience, improves them during use, nudges itself to persist knowledge, searches its own past conversations, and builds a deepening model of who you are across sessions. Run it on a $5 VPS, a GPU cluster, or serverless infrastructure that costs nearly nothing when idle. It's not tied to your laptop — talk to it from Telegram while it works on a cloud VM.
-
-Use any model you want — [Nous Portal](https://portal.nousresearch.com), OpenRouter, OpenAI, your own endpoint, and [many others](https://hermes-agent.nousresearch.com/docs/integrations/providers). Switch with `hermes model` — no code changes, no lock-in.
-
-<table>
-<tr><td><b>A real terminal interface</b></td><td>Full TUI with multiline editing, slash-command autocomplete, conversation history, interrupt-and-redirect, and streaming tool output.</td></tr>
-<tr><td><b>Lives where you do</b></td><td>Telegram, Discord, Slack, WhatsApp, Signal, and CLI — all from a single gateway process. Voice memo transcription, cross-platform conversation continuity.</td></tr>
-<tr><td><b>A closed learning loop</b></td><td>Agent-curated memory with periodic nudges. Autonomous skill creation after complex tasks. Skills self-improve during use. FTS5 session search with LLM summarization for cross-session recall. <a href="https://github.com/plastic-labs/honcho">Honcho</a> dialectic user modeling. Compatible with the <a href="https://agentskills.io">agentskills.io</a> open standard.</td></tr>
-<tr><td><b>Scheduled automations</b></td><td>Built-in cron scheduler with delivery to any platform. Daily reports, nightly backups, weekly audits — all in natural language, running unattended.</td></tr>
-<tr><td><b>Delegates and parallelizes</b></td><td>Spawn isolated subagents for parallel workstreams. Write Python scripts that call tools via RPC, collapsing multi-step pipelines into zero-context-cost turns.</td></tr>
-<tr><td><b>Runs anywhere, not just your laptop</b></td><td>Six terminal backends — local, Docker, SSH, Singularity, Modal, and Daytona. Daytona and Modal offer serverless persistence — your agent's environment hibernates when idle and wakes on demand, costing nearly nothing between sessions. Run it on a $5 VPS or a GPU cluster.</td></tr>
-<tr><td><b>Research-ready</b></td><td>Batch trajectory generation, trajectory compression for training the next generation of tool-calling models.</td></tr>
-</table>
 
 ---
 
-## Quick Install
+## 运行截图
 
-### Linux, macOS, WSL2, Termux
+### 桌面版（推荐）
 
-```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
-```
+原生窗口，侧边栏会话管理、流式工具输出、文件浏览，无需终端。
 
-### Windows (native, PowerShell)
+<p align="center">
+  <img src="docs/screenshots/desktop-intro.png" alt="桌面版 - 自我介绍" width="48%">
+  <img src="docs/screenshots/desktop-file-browse.png" alt="桌面版 - 浏览本地目录" width="48%">
+</p>
 
-> **Heads up:** Native Windows runs Hermes without WSL — CLI, gateway, TUI, and tools all work natively. If you'd rather use WSL2, the Linux/macOS one-liner above works there too. Found a bug? Please [file issues](https://github.com/NousResearch/hermes-agent/issues).
+### 终端版（TUI）
 
-Run this in PowerShell:
+完整 TUI：推理过程可见、工具调用实时展示、状态栏显示模型与 Token 用量。
+
+<p align="center">
+  <img src="docs/screenshots/tui-intro.png" alt="终端版 - 自我介绍与推理" width="90%">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/tui-tool-calls.png" alt="终端版 - 搜索文件与写入网页" width="90%">
+</p>
+
+### 工具调用：写网页并在浏览器验证
+
+Agent 可搜索目录、生成 HTML、自动打开浏览器并完成自检。
+
+<p align="center">
+  <img src="docs/screenshots/tui-browser-launch.png" alt="终端版 - 生成网页并打开浏览器" width="48%">
+  <img src="docs/screenshots/tui-browser-verify.png" alt="浏览器运行验证页面" width="48%">
+</p>
+
+---
+
+## 项目介绍
+
+**Hermes Agent** 是由 Nous Research 构建的自进化 AI 代理，核心能力包括：
+
+- **编程与开发** — 读写代码、运行终端命令、Git 操作、调试与测试
+- **文件与搜索** — 本地文件系统操作、网页搜索、文档分析
+- **技能系统（Skills）** — 内置数十种专项技能（GitHub、数据科学、创意设计、邮件、智能家居等），可按需加载
+- **并行与子代理** — 多任务并行执行，复杂任务可委派独立子 Agent
+- **长期记忆** — 跨会话记住用户偏好与环境配置
+- **定时任务（Cron）** — 自然语言描述周期性任务，无人值守运行
+- **消息网关** — Telegram、Discord、Slack、WhatsApp、Signal 等平台接入
+- **多终端后端** — 本地、Docker、SSH、Daytona、Modal 等
+
+本仓库在 upstream 基础上增加了**便携部署层**：
+
+| 特性 | 说明 |
+|------|------|
+| `run.ps1` / `run.sh` | 自动注入 `HERMES_HOME`，不依赖全局环境变量 |
+| `workspace/` | CLI 运行时数据与源码同树，复制即复现 |
+| `output/` | Agent 生成物统一输出目录，与运行时数据分离 |
+| 桌面快捷方式 | 双击桌面 **Hermes** 图标一键启动 GUI |
+| `AGENTS.md` | Cursor Agent 工作区规则，约束生成物路径 |
+
+---
+
+## 快速开始
+
+### 环境要求
+
+- **Python** 3.11 ~ 3.13（推荐 3.11.9）
+- **Node.js** ≥ 20（桌面版需要）
+- **Git**（桌面版构建需要）
+- API 密钥（如 DeepSeek、OpenRouter 等，写入 `workspace/.env`）
+
+### 1. 安装 Python 依赖
 
 ```powershell
-iex (irm https://hermes-agent.nousresearch.com/install.ps1)
+# 推荐使用 uv（与上游一致）
+uv pip install -e ".[all]"
+
+# 或使用已有 .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[all]"
 ```
 
-The installer handles everything: uv, Python 3.11, Node.js, ripgrep, ffmpeg, **and a portable Git Bash** (MinGit, unpacked to `%LOCALAPPDATA%\hermes\git` — no admin required, completely isolated from any system Git install). Hermes uses this bundled Git Bash to run shell commands.
+### 2. 配置密钥
 
-If you already have Git installed, the installer detects it and uses that instead. Otherwise a ~45MB MinGit download is all you need — it won't touch or interfere with any system Git.
-
-> **Android / Termux:** The tested manual path is documented in the [Termux guide](https://hermes-agent.nousresearch.com/docs/getting-started/termux). On Termux, Hermes installs a curated `.[termux]` extra because the full `.[all]` extra currently pulls Android-incompatible voice dependencies.
->
-> **Windows:** Native Windows is fully supported — the PowerShell one-liner above installs everything. If you'd rather use WSL2, the Linux command works there too. Native Windows install lives under `%LOCALAPPDATA%\hermes`; WSL2 installs under `~/.hermes` as on Linux.
-
-After installation:
-
-```bash
-source ~/.bashrc    # reload shell (or: source ~/.zshrc)
-hermes              # start chatting!
-```
-
-### Troubleshooting
-
-#### Windows Defender or antivirus flags `uv.exe` as malware
-
-If your antivirus (Bitdefender, Windows Defender, etc.) quarantines `uv.exe` from the Hermes `bin` folder (`%LOCALAPPDATA%\hermes\bin\uv.exe`), this is a **false positive**. The file is Astral's `uv` — the Rust Python package manager Hermes bundles to manage its Python environment. ML-based antivirus engines commonly flag unsigned Rust binaries that download and install packages.
-
-**To verify your copy is authentic:**
+首次运行会自动从模板生成 `.env` 并提示填写：
 
 ```powershell
-# Install GitHub CLI if needed
-winget install --id GitHub.cli
-
-# Login to GitHub
-gh auth login
-
-# Run verification
-$uv = "$env:LOCALAPPDATA\hermes\bin\uv.exe"
-$ver = (& $uv --version).Split(' ')[1]
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-$zip = "$env:TEMP\uv.zip"
-Invoke-WebRequest "https://github.com/astral-sh/uv/releases/download/$ver/uv-x86_64-pc-windows-msvc.zip" -OutFile $zip -UseBasicParsing
-gh attestation verify $zip --repo astral-sh/uv
-Expand-Archive $zip "$env:TEMP\uv_x" -Force
-(Get-FileHash "$env:TEMP\uv_x\uv.exe").Hash -eq (Get-FileHash $uv).Hash
+# 若尚未生成，手动复制：
+Copy-Item workspace\.env.example workspace\.env
+# 编辑 workspace\.env，填入 DEEPSEEK_API_KEY 等
 ```
 
-If attestation says "Verification succeeded" and the last line prints `True`, you're good.
+当前默认模型配置见 `workspace/config.yaml`（provider: deepseek，model: deepseek-v4-pro）。
 
-**To whitelist Hermes:**
-- **Windows Defender:** Run PowerShell as Admin → `Add-MpPreference -ExclusionPath "$env:LOCALAPPDATA\hermes\bin"`
-- **Bitdefender:** Add an exception in the Bitdefender console (Protection > Antivirus > Settings > Manage Exceptions)
-- Whitelist the **folder**, not the file hash — Hermes updates `uv` and the hash changes every version
+### 3. 启动
 
-For more context, see the upstream Astral reports: [astral-sh/uv#13553](https://github.com/astral-sh/uv/issues/13553), [astral-sh/uv#15011](https://github.com/astral-sh/uv/issues/15011), [astral-sh/uv#10079](https://github.com/astral-sh/uv/issues/10079).
+#### 方式 A：桌面版（一键启动，推荐）
 
----
+<p align="center">
+  <img src="docs/icon/hermes-icon.png" alt="Hermes 图标" width="72">
+</p>
 
-## Getting Started
+双击桌面 **Hermes** 快捷方式（使用上方自定义图标），或运行：
+
+```powershell
+# 双击启动（无终端窗口）
+output\launch-hermes-desktop.bat
+
+# 或 PowerShell
+powershell -NoProfile -ExecutionPolicy Bypass -File output\launch-hermes-desktop.ps1
+```
+
+首次使用需先构建桌面版（见下方「桌面版构建」）。日志：`output\hermes-home-dev\logs\desktop.log`。
+
+若快捷方式丢失，重新创建：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File output\create-desktop-shortcut.ps1
+```
+
+#### 自定义桌面图标
+
+图标文件位于 `docs/icon/`：
+
+| 文件 | 用途 |
+|------|------|
+| `docs/icon/hermes-icon.png` | 图标源文件（替换此 PNG 即可换图标） |
+| `docs/icon/hermes-icon.ico` | Windows 快捷方式实际使用的图标 |
+
+**更换图标（3 步）：**
+
+1. 用新图片覆盖 `docs/icon/hermes-icon.png`（建议正方形，≥ 256×256）
+2. 重新生成 `.ico` 并刷新桌面快捷方式：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File output\regenerate-icon.ps1
+```
+
+3. 若桌面图标未立即更新，可右键快捷方式 → **属性** → **更改图标** → 浏览到 `docs\icon\hermes-icon.ico`，或注销/重启资源管理器
+
+也可手动分步执行：
+
+```powershell
+# 仅重新生成 .ico（需已安装 Pillow，项目 .venv 中自带）
+.\.venv\Scripts\python.exe -c "from PIL import Image; img=Image.open('docs/icon/hermes-icon.png').convert('RGBA'); img.save('docs/icon/hermes-icon.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
+
+# 仅刷新桌面快捷方式（读取 docs/icon/hermes-icon.ico）
+powershell -NoProfile -ExecutionPolicy Bypass -File output\create-desktop-shortcut.ps1
+```
+
+#### 方式 B：终端版（TUI）
+
+```powershell
+.\run.ps1                  # 进入交互式对话
+.\run.ps1 doctor           # 自检
+.\run.ps1 gateway start    # 启动消息网关
+```
+
+Linux / macOS / WSL：
 
 ```bash
-hermes              # Interactive CLI — start a conversation
-hermes model        # Choose your LLM provider and model
-hermes tools        # Configure which tools are enabled
-hermes config set   # Set individual config values
-hermes gateway      # Start the messaging gateway (Telegram, Discord, etc.)
-hermes setup        # Run the full setup wizard (configures everything at once)
-hermes claw migrate # Migrate from OpenClaw (if coming from OpenClaw)
-hermes update       # Update to the latest version
-hermes doctor       # Diagnose any issues
+./run.sh
 ```
 
-📖 **[Full documentation →](https://hermes-agent.nousresearch.com/docs/)**
+#### 方式 C：桌面版开发模式（热更新）
 
----
+需先关闭已有 Hermes 窗口，再执行：
 
-## Skip the API-key collection — Nous Portal
-
-Hermes works with whatever provider you want — that's not changing. But if you'd rather not collect five separate API keys for the model, web search, image generation, TTS, and a cloud browser, **[Nous Portal](https://portal.nousresearch.com)** covers all of them under one subscription:
-
-- **300+ models** — pick any of them with `/model <name>`
-- **Tool Gateway** — web search (Firecrawl), image generation (FAL), text-to-speech (OpenAI), cloud browser (Browser Use), all routed through your sub. No extra accounts.
-
-One command from a fresh install:
-
-```bash
-hermes setup --portal
+```powershell
+$env:HERMES_DESKTOP_HERMES_ROOT = (Get-Location).Path
+$env:HERMES_HOME = "$((Get-Location).Path)\output\hermes-home-dev"
+cd apps\desktop
+npm run dev
 ```
 
-That logs you in via OAuth, sets Nous as your provider, and turns on the Tool Gateway. Check what's wired up any time with `hermes portal info`. Full details on the [Tool Gateway docs page](https://hermes-agent.nousresearch.com/docs/user-guide/features/tool-gateway).
+### 4. 落地自检
 
-You can still bring your own keys per-tool whenever you want — the gateway is per-backend, not all-or-nothing.
-
----
-
-## CLI vs Messaging Quick Reference
-
-Hermes has two entry points: start the terminal UI with `hermes`, or run the gateway and talk to it from Telegram, Discord, Slack, WhatsApp, Signal, or Email. Once you're in a conversation, many slash commands are shared across both interfaces.
-
-| Action                         | CLI                                           | Messaging platforms                                                              |
-| ------------------------------ | --------------------------------------------- | -------------------------------------------------------------------------------- |
-| Start chatting                 | `hermes`                                      | Run `hermes gateway setup` + `hermes gateway start`, then send the bot a message |
-| Start fresh conversation       | `/new` or `/reset`                            | `/new` or `/reset`                                                               |
-| Change model                   | `/model [provider:model]`                     | `/model [provider:model]`                                                        |
-| Set a personality              | `/personality [name]`                         | `/personality [name]`                                                            |
-| Retry or undo the last turn    | `/retry`, `/undo`                             | `/retry`, `/undo`                                                                |
-| Compress context / check usage | `/compress`, `/usage`, `/insights [--days N]` | `/compress`, `/usage`, `/insights [days]`                                        |
-| Browse skills                  | `/skills` or `/<skill-name>`                  | `/<skill-name>`                                                                  |
-| Interrupt current work         | `Ctrl+C` or send a new message                | `/stop` or send a new message                                                    |
-| Platform-specific status       | `/platforms`                                  | `/status`, `/sethome`                                                            |
-
-For the full command lists, see the [CLI guide](https://hermes-agent.nousresearch.com/docs/user-guide/cli) and the [Messaging Gateway guide](https://hermes-agent.nousresearch.com/docs/user-guide/messaging).
-
----
-
-## Documentation
-
-All documentation lives at **[hermes-agent.nousresearch.com/docs](https://hermes-agent.nousresearch.com/docs/)**:
-
-| Section                                                                                             | What's Covered                                             |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| [Quickstart](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart)                 | Install → setup → first conversation in 2 minutes          |
-| [CLI Usage](https://hermes-agent.nousresearch.com/docs/user-guide/cli)                              | Commands, keybindings, personalities, sessions             |
-| [Configuration](https://hermes-agent.nousresearch.com/docs/user-guide/configuration)                | Config file, providers, models, all options                |
-| [Messaging Gateway](https://hermes-agent.nousresearch.com/docs/user-guide/messaging)                | Telegram, Discord, Slack, WhatsApp, Signal, Home Assistant |
-| [Security](https://hermes-agent.nousresearch.com/docs/user-guide/security)                          | Command approval, DM pairing, container isolation          |
-| [Tools & Toolsets](https://hermes-agent.nousresearch.com/docs/user-guide/features/tools)            | 40+ tools, toolset system, terminal backends               |
-| [Skills System](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)              | Procedural memory, Skills Hub, creating skills             |
-| [Memory](https://hermes-agent.nousresearch.com/docs/user-guide/features/memory)                     | Persistent memory, user profiles, best practices           |
-| [MCP Integration](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp)               | Connect any MCP server for extended capabilities           |
-| [Cron Scheduling](https://hermes-agent.nousresearch.com/docs/user-guide/features/cron)              | Scheduled tasks with platform delivery                     |
-| [Context Files](https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files)       | Project context that shapes every conversation             |
-| [Architecture](https://hermes-agent.nousresearch.com/docs/developer-guide/architecture)             | Project structure, agent loop, key classes                 |
-| [Contributing](https://hermes-agent.nousresearch.com/docs/developer-guide/contributing)             | Development setup, PR process, code style                  |
-| [CLI Reference](https://hermes-agent.nousresearch.com/docs/reference/cli-commands)                  | All commands and flags                                     |
-| [Environment Variables](https://hermes-agent.nousresearch.com/docs/reference/environment-variables) | Complete env var reference                                 |
-
----
-
-## Migrating from OpenClaw
-
-If you're coming from OpenClaw, Hermes can automatically import your settings, memories, skills, and API keys.
-
-**During first-time setup:** The setup wizard (`hermes setup`) automatically detects `~/.openclaw` and offers to migrate before configuration begins.
-
-**Anytime after install:**
-
-```bash
-hermes claw migrate              # Interactive migration (full preset)
-hermes claw migrate --dry-run    # Preview what would be migrated
-hermes claw migrate --preset user-data   # Migrate without secrets
-hermes claw migrate --overwrite  # Overwrite existing conflicts
-```
-
-What gets imported:
-
-- **SOUL.md** — persona file
-- **Memories** — MEMORY.md and USER.md entries
-- **Skills** — user-created skills → `~/.hermes/skills/openclaw-imports/`
-- **Command allowlist** — approval patterns
-- **Messaging settings** — platform configs, allowed users, working directory
-- **API keys** — allowlisted secrets (Telegram, OpenRouter, OpenAI, Anthropic, ElevenLabs)
-- **TTS assets** — workspace audio files
-- **Workspace instructions** — AGENTS.md (with `--workspace-target`)
-
-See `hermes claw migrate --help` for all options, or use the `openclaw-migration` skill for an interactive agent-guided migration with dry-run previews.
-
----
-
-## Contributing
-
-We welcome contributions! See the [Contributing Guide](https://hermes-agent.nousresearch.com/docs/developer-guide/contributing) for development setup, code style, and PR process.
-
-Quick start for contributors — use the standard installer, then work from the
-full git checkout it creates at `$HERMES_HOME/hermes-agent` (usually
-`~/.hermes/hermes-agent`). This matches the layout used by `hermes update`, the
-managed venv, lazy dependencies, gateway, and docs tooling.
-
-```bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
-cd "${HERMES_HOME:-$HOME/.hermes}/hermes-agent"
-uv pip install -e ".[all,dev]"
-scripts/run_tests.sh
-```
-
-Manual clone fallback (for throwaway clones/CI where you intentionally do not
-want the managed install layout):
-
-Create the venv outside the cloned source tree — a venv inside the directory
-the agent operates from can be wiped by a relative-path command the agent runs
-against its own checkout, destroying the running runtime mid-session.
-
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-uv venv ~/.hermes/venvs/hermes-dev --python 3.11
-source ~/.hermes/venvs/hermes-dev/bin/activate
-uv pip install -e ".[all,dev]"
-scripts/run_tests.sh
+```powershell
+.\workspace\smoke-test.ps1
 ```
 
 ---
 
-## Community
+## 桌面版构建
 
-- 💬 [Discord](https://discord.gg/NousResearch)
-- 📚 [Skills Hub](https://agentskills.io)
-- 🐛 [Issues](https://github.com/NousResearch/hermes-agent/issues)
-- 🔌 [computer-use-linux](https://github.com/avifenesh/computer-use-linux) — Linux desktop-control MCP server for Hermes and other MCP hosts, with AT-SPI accessibility trees, Wayland/X11 input, screenshots, and compositor window targeting.
-- 🔌 [HermesClaw](https://github.com/AaronWong1999/hermesclaw) — Community WeChat bridge: Run Hermes Agent and OpenClaw on the same WeChat account.
+首次使用桌面版前，需安装 Node 依赖并构建：
+
+```powershell
+# 1. 安装 npm 依赖（在仓库根目录）
+npm install
+
+# 2. 若 Electron 二进制缺失，使用国内镜像重建
+$env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
+npm rebuild electron --workspace=apps/desktop
+
+# 3. 构建桌面版
+cd apps\desktop
+$env:HERMES_DESKTOP_HERMES_ROOT = (Resolve-Path ..\..).Path
+$env:HERMES_HOME = "$((Resolve-Path ..\..).Path)\output\hermes-home-dev"
+npm run build
+
+# 4. 创建桌面快捷方式
+cd ..\..
+powershell -NoProfile -ExecutionPolicy Bypass -File output\create-desktop-shortcut.ps1
+```
+
+打包 Windows 安装程序（可选）：
+
+```powershell
+cd apps\desktop
+npm run dist:win    # 生成 NSIS / MSI 安装包
+```
 
 ---
 
-## License
+## 目录结构
 
-MIT — see [LICENSE](LICENSE).
+```
+RuyiHermesAgent/
+├── run.ps1 / run.sh          # 便携启动器（CLI 入口，自动设 HERMES_HOME）
+├── hermes                      # Python CLI 脚本（等价于 hermes 命令）
+├── cli.py                      # 交互式 TUI 入口
+├── run_agent.py                # 编程式 Agent 入口
+├── pyproject.toml              # Python 包定义（Agent v0.18.2）
+├── uv.lock                     # Python 依赖锁定
+├── package.json                # npm monorepo 根（Desktop / Web / TUI）
+├── AGENTS.md                   # Cursor Agent 工作区规则
+│
+├── workspace/                  # ★ CLI 的 HERMES_HOME（便携运行时数据）
+│   ├── config.yaml             #   运行配置（模型、终端、平台等）
+│   ├── SOUL.md                 #   Agent 人设
+│   ├── .env.example            #   密钥模板（随源码）
+│   ├── .env                    #   真实密钥（gitignore，不提交）
+│   ├── memories/               #   长期记忆
+│   ├── skills/                 #   用户自建技能
+│   └── smoke-test.ps1          #   落地自检脚本
+│
+├── output/                     # ★ Agent 生成物 + 桌面启动脚本
+│   ├── launch-hermes-desktop.bat   # 双击启动桌面版
+│   ├── launch-hermes-desktop.ps1   # PowerShell 启动桌面版
+│   ├── create-desktop-shortcut.ps1 # 创建桌面快捷方式
+│   ├── regenerate-icon.ps1         # PNG → ICO 并刷新快捷方式
+│   └── hermes-home-dev/        #   Desktop 的 HERMES_HOME（与 workspace 分离）
+│
+├── docs/
+│   ├── icon/                   # 桌面快捷方式图标
+│   │   ├── hermes-icon.png     #   图标源文件
+│   │   └── hermes-icon.ico     #   Windows 快捷方式用
+│   └── screenshots/            # README 运行截图
+│
+├── agent/                      # Agent 核心运行时（对话循环、工具调用、记忆）
+├── hermes_cli/                 # CLI 主包（hermes 命令、gateway、cron、doctor…）
+├── tools/                      # Agent 工具实现（terminal、web、文件操作等）
+├── gateway/                    # 消息网关（Telegram / Discord / Slack…）
+├── cron/                       # 内置定时任务调度
+├── plugins/                    # 可选插件（memory、observability、platforms）
+├── providers/                  # LLM 提供商适配
+├── skills/                     # Bundled 技能（随源码，不从 workspace 读）
+├── optional-skills/            # 可选技能
+│
+├── apps/
+│   ├── desktop/                # ★ Electron 桌面应用（v0.17.0）
+│   ├── shared/                 #   共享 TS 类型与客户端
+│   └── bootstrap-installer/    #   Tauri 安装向导
+├── web/                        # Dashboard Web UI
+├── ui-tui/                     # 终端 TUI 前端
+├── website/                    # 官方文档站（Docusaurus）
+│
+├── tests/                      # Python 测试
+├── scripts/                    # 构建 / 发布脚本
+├── docker/                     # 容器化部署
+└── .venv/                      # Python 虚拟环境（gitignore）
+```
 
-Built by [Nous Research](https://nousresearch.com).
+### 三个关键目录的区别
+
+| 目录 | 环境变量 | 用途 | 谁在用 |
+|------|----------|------|--------|
+| 源码根 | `HERMES_DESKTOP_HERMES_ROOT` | Python 源码、bundled 技能 | Desktop 定位后端 |
+| `workspace/` | `HERMES_HOME`（CLI） | 配置、密钥、记忆、会话 | `run.ps1` 启动的终端版 |
+| `output/` | `HERMES_OUTPUT_DIR` | Agent 生成的文件、报告、脚本 | Agent 工具写入 |
+| `output/hermes-home-dev/` | `HERMES_HOME`（Desktop） | Desktop 专属运行时数据 | 桌面快捷方式启动 |
+
+> **注意**：CLI 与 Desktop 使用不同的 `HERMES_HOME`，配置和会话不互通。如需统一，手动将两者指向同一目录。
+
+---
+
+## 常用命令
+
+```powershell
+.\run.ps1                     # 交互式对话（TUI）
+.\run.ps1 doctor              # 诊断环境与配置
+.\run.ps1 model               # 切换 LLM 提供商与模型
+.\run.ps1 tools               # 管理启用的工具
+.\run.ps1 gateway start       # 启动消息网关
+.\run.ps1 setup               # 完整设置向导
+.\run.ps1 update              # 更新到最新版本
+```
+
+桌面版内也支持斜杠命令（如 `/model`、`/skills`、`/compress`），与 CLI 通用。
+
+---
+
+## 配置说明
+
+主配置文件：`workspace/config.yaml`
+
+```yaml
+model:
+  provider: deepseek
+  default: deepseek-v4-pro
+terminal:
+  backend: local
+  cwd: .                    # Agent 工作目录（相对或绝对路径）
+  output_dir: ./output      # 生成物输出目录
+```
+
+- **`terminal.cwd`** — Agent 执行文件操作、终端命令时的工作目录
+- **`terminal.output_dir`** — 生成物默认写入位置；`run.ps1` 会将其注入为 `HERMES_OUTPUT_DIR`
+- **密钥** — 存放在 `workspace/.env`，不进 git
+
+---
+
+## 故障排查
+
+| 现象 | 处理 |
+|------|------|
+| 首次运行提示填密钥 | 编辑 `workspace\.env`，填入 API Key 后重试 |
+| Electron 找不到 | `npm rebuild electron --workspace=apps/desktop` |
+| 桌面版秒退 | 可能已有实例在运行，先关闭任务栏中的 Hermes 窗口 |
+| `npm run build` 失败 | 确保已 `git init` 并有至少一个 commit |
+| 查看 Desktop 日志 | `output\hermes-home-dev\logs\desktop.log` |
+| 全面自检 | `.\run.ps1 doctor` 或 `.\workspace\smoke-test.ps1` |
+
+---
+
+## 上游与许可
+
+- 上游项目：[NousResearch/Hermes-Agent](https://github.com/NousResearch/Hermes-Agent)
+- 官方文档：[hermes-agent.nousresearch.com/docs](https://hermes-agent.nousresearch.com/docs/)
+- 许可：MIT License
+
+本仓库在 upstream 基础上增加了便携部署层（`run.ps1`、`workspace/`、`output/`、启动脚本等），核心 Agent 代码归属 Nous Research。
