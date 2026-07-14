@@ -1,5 +1,5 @@
 import { normalize } from '@/lib/text';
-export const DEFAULT_LOCALE = 'en';
+export const DEFAULT_LOCALE = 'zh';
 export const LOCALE_OPTIONS = [
     {
         id: 'en',

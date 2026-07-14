@@ -84,6 +84,25 @@ function resolveLocalInstallScript(sourceRepoRoot) {
   }
 }
 
+// Packaged .exe ships scripts/install.ps1|sh under resources/bootstrap/ so
+// first-launch bootstrap does not depend on a GitHub raw URL for a (often
+// unpushed / fork) build stamp commit.
+function resolveBundledInstallScript(resourcesPath) {
+  const root = resourcesPath || process.resourcesPath
+  if (!root) {
+    return null
+  }
+  const candidate = path.join(root, 'bootstrap', installScriptName())
+
+  try {
+    fs.accessSync(candidate, fs.constants.R_OK)
+
+    return candidate
+  } catch {
+    return null
+  }
+}
+
 function bootstrapCacheDir(hermesHome) {
   return path.join(hermesHome, 'bootstrap-cache')
 }
@@ -201,6 +220,7 @@ async function resolveInstallScript({
   installStamp,
   sourceRepoRoot,
   hermesHome,
+  resourcesPath = undefined,
   emit,
   _download = downloadInstallScript
 }) {
@@ -215,10 +235,26 @@ async function resolveInstallScript({
     return { path: localScript, source: 'local', kind: installScriptKind() }
   }
 
-  // 2. Packaged path: download from GitHub at the pinned commit (1B's stamp).
+  // 2. Packaged shortcut: installer shipped next to install-stamp.json under
+  //    resources/bootstrap/. Prefer this before any network fetch so fork /
+  //    dirty stamps and offline/mirror failures don't brick first launch.
+  const bundledScript = resolveBundledInstallScript(resourcesPath)
+
+  if (bundledScript) {
+    emit({ type: 'log', line: `[bootstrap] using bundled ${installScriptName()} at ${bundledScript}` })
+
+    return {
+      path: bundledScript,
+      source: 'bundled',
+      commit: installStamp?.commit || null,
+      kind: installScriptKind()
+    }
+  }
+
+  // 3. Packaged path: download from GitHub at the pinned commit (1B's stamp).
   if (!installStamp || !installStamp.commit || !STAMP_COMMIT_RE.test(installStamp.commit)) {
     throw new Error(
-      `Cannot resolve ${installScriptName()}: no SOURCE_REPO_ROOT and no install stamp. ` +
+      `Cannot resolve ${installScriptName()}: no SOURCE_REPO_ROOT, no bundled installer, and no install stamp. ` +
         'This packaged build was produced without a valid build-time stamp.'
     )
   }
@@ -722,6 +758,7 @@ async function runBootstrap(opts) {
     activeRoot,
     sourceRepoRoot,
     hermesHome,
+    resourcesPath,
     logRoot,
     onEvent,
     abortSignal,
@@ -775,7 +812,13 @@ async function runBootstrap(opts) {
 
   try {
     // 1. Resolve the platform installer.
-    const scriptInfo = await resolveInstallScript({ installStamp, sourceRepoRoot, hermesHome, emit })
+    const scriptInfo = await resolveInstallScript({
+      installStamp,
+      sourceRepoRoot,
+      hermesHome,
+      resourcesPath,
+      emit
+    })
     const installerKind = scriptInfo.kind || 'powershell'
 
     // 2. Fetch manifest
@@ -851,6 +894,7 @@ export {
   installedAgentInstallScript,
   // Exposed for testability
   parseStageResult,
+  resolveBundledInstallScript,
   resolveInstallScript,
   resolveLocalInstallScript,
   runBootstrap

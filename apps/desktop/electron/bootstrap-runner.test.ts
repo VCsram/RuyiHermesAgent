@@ -4,7 +4,13 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { cachedScriptPath, installedAgentInstallScript, resolveInstallScript, runBootstrap } from './bootstrap-runner'
+import {
+  cachedScriptPath,
+  installedAgentInstallScript,
+  resolveBundledInstallScript,
+  resolveInstallScript,
+  runBootstrap
+} from './bootstrap-runner'
 
 const SCRIPT_NAME = process.platform === 'win32' ? 'install.ps1' : 'install.sh'
 
@@ -54,6 +60,45 @@ test('installedAgentInstallScript resolves the installer in the agent checkout',
   }
 })
 
+test('resolveInstallScript prefers a bundled installer before cache or network', async () => {
+  const home = mkTmpHome()
+  const resources = mkTmpHome()
+
+  try {
+    const commit = 'a'.repeat(40)
+    const bundledDir = path.join(resources, 'bootstrap')
+    fs.mkdirSync(bundledDir, { recursive: true })
+    const bundled = path.join(bundledDir, SCRIPT_NAME)
+    fs.writeFileSync(bundled, '#!/bin/sh\necho bundled\n')
+
+    // Seed a cache entry too — bundled must still win.
+    const cached = cachedScriptPath(home, commit)
+    fs.mkdirSync(path.dirname(cached), { recursive: true })
+    fs.writeFileSync(cached, '#!/bin/sh\necho cached\n')
+
+    const logs = []
+
+    const result = await resolveInstallScript({
+      installStamp: { commit },
+      sourceRepoRoot: null,
+      hermesHome: home,
+      resourcesPath: resources,
+      emit: ev => logs.push(ev),
+      _download: async () => {
+        throw new Error('network should not be used when bundled installer exists')
+      }
+    })
+
+    assert.equal(result.source, 'bundled')
+    assert.equal(result.path, bundled)
+    assert.equal(resolveBundledInstallScript(resources), bundled)
+    assert.ok(logs.some(ev => /using bundled/.test(ev.line || '')))
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true })
+    fs.rmSync(resources, { recursive: true, force: true })
+  }
+})
+
 test('resolveInstallScript prefers a cached script without touching the network', async () => {
   const home = mkTmpHome()
 
@@ -69,6 +114,7 @@ test('resolveInstallScript prefers a cached script without touching the network'
       installStamp: { commit },
       sourceRepoRoot: null,
       hermesHome: home,
+      resourcesPath: null,
       emit: ev => logs.push(ev)
     })
 
@@ -96,6 +142,7 @@ test('resolveInstallScript falls back to the installed agent checkout on a 404',
       installStamp: { commit },
       sourceRepoRoot: null,
       hermesHome: home,
+      resourcesPath: null,
       emit: ev => logs.push(ev),
       // Simulate GitHub returning a 404 for the pinned commit.
       _download: async () => {
@@ -127,6 +174,7 @@ test('resolveInstallScript rethrows when the 404 fallback is unavailable', async
         installStamp: { commit },
         sourceRepoRoot: null,
         hermesHome: home,
+        resourcesPath: null,
         emit: () => {},
         _download: async () => {
           throw new Error('Failed to download install.sh: HTTP 404')

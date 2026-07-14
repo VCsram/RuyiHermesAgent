@@ -1,8 +1,12 @@
-# Regenerate hermes-icon.ico from docs/icon/hermes-icon.png and refresh desktop shortcut
+# Regenerate icons from docs/icon/hermes-icon.png:
+#   - docs/icon/hermes-icon.ico  (desktop shortcut)
+#   - apps/desktop/assets/icon.ico / icon.png  (installer + Hermes.exe)
+#   - apps/desktop/public/apple-touch-icon.png  (window / Dock)
+# then refresh the desktop shortcut.
 $ErrorActionPreference = 'Stop'
 $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $PngPath = Join-Path $Root 'docs\icon\hermes-icon.png'
-$IcoPath = Join-Path $Root 'docs\icon\hermes-icon.ico'
+$SyncPy = Join-Path $PSScriptRoot 'sync-installer-icons.py'
 
 if (-not (Test-Path $PngPath)) {
     Write-Error "Missing icon source: $PngPath`nPlace a PNG at docs/icon/hermes-icon.png first."
@@ -20,15 +24,11 @@ if (-not $py) {
     if ($cmd) { $py = $cmd.Source } else { $py = 'python' }
 }
 
-& $py -c @"
-from PIL import Image
-img = Image.open(r'$PngPath').convert('RGBA')
-img.save(r'$IcoPath', sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)])
-"@
-
+& $py $SyncPy
 if ($LASTEXITCODE -ne 0) {
-    Write-Error "Failed to convert PNG to ICO. Install Pillow: pip install pillow"
+    Write-Error "Failed to convert PNG to icons. Install Pillow: pip install pillow"
 }
 
-Write-Host "Generated: $IcoPath"
+Write-Host "Icon sync done. Rebuild Windows installer to pick up the new icons:"
+Write-Host "  cd apps\desktop; npm run dist:win:nsis"
 & (Join-Path $PSScriptRoot 'create-desktop-shortcut.ps1')

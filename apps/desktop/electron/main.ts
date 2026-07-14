@@ -3559,7 +3559,10 @@ async function ensureRuntime(backend) {
     const bootstrapResult = await runBootstrap({
       installStamp: backend.installStamp,
       activeRoot: backend.activeRoot,
-      sourceRepoRoot: SOURCE_REPO_ROOT,
+      // Packaged installs have no source checkout; forcing APP_ROOT/../.. would
+      // falsely look like a repo and skip the bundled installer under resources/.
+      sourceRepoRoot: !IS_PACKAGED && isHermesSourceRoot(SOURCE_REPO_ROOT) ? SOURCE_REPO_ROOT : null,
+      resourcesPath: process.resourcesPath || null,
       hermesHome: HERMES_HOME,
       logRoot: path.join(HERMES_HOME, 'logs'),
       abortSignal: bootstrapAbortController.signal,

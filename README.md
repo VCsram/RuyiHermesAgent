@@ -5,7 +5,7 @@
 | 组件 | 版本 |
 |------|------|
 | Hermes Agent（Python） | 0.18.2 |
-| Hermes Desktop（Electron） | 0.17.0 |
+| Hermes Desktop（Electron） | 1.0.0 |
 | Python | 3.11.x |
 | Node.js | ≥ 20 |
 
@@ -47,6 +47,7 @@ apps/desktop/public/wallpaper/1920844561/wallpaper.jpg
 | **Windows 安装包** | 用 `apps/desktop` 的 `npm run dist:win:nsis` 打出 NSIS 安装程序，并做 exe 冒烟启动验收 |
 | **分发目录** | 安装包拷贝到 `output/windows-installer/`，方便直接发给他人，无需再配开发环境 |
 | **国内镜像（本机构建机）** | pip / npm / Electron / electron-builder 可走清华 / npmmirror，加快依赖与二进制下载 |
+| **首启 Bootstrap 可装** | Fork / 本地脏树打包时，不再把 `install.ps1` 钉到 GitHub 上不存在的本地 SHA（会 404）。安装包内置 `resources/bootstrap/install.ps1`，并把 Agent 运行时钉到上游 `main` tip |
 
 ### 给别人用：直接装桌面端
 
@@ -54,10 +55,12 @@ apps/desktop/public/wallpaper/1920844561/wallpaper.jpg
 
 | 文件 | 说明 |
 |------|------|
-| [`output/windows-installer/Hermes-0.17.0-win-x64.exe`](output/windows-installer/Hermes-0.17.0-win-x64.exe) | **推荐** NSIS 安装包（约 114 MB） |
+| [`output/windows-installer/Hermes-1.0.0-win-x64.exe`](output/windows-installer/Hermes-1.0.0-win-x64.exe) | **推荐** NSIS 安装包（约 114 MB） |
 | `apps/desktop/release/win-unpacked/Hermes.exe` | 免安装解压目录版（体积更大，适合本机试跑） |
 
 > 未做代码签名时，SmartScreen 可能提示「未知发布者」，选择仍要运行即可。包内已含静态 `wallpaper.jpg`；聊天主界面背景即上文截图效果。
+>
+> **若旧安装包启动时报 `Failed to download install.ps1: HTTP 404`：** 那是钉住了 GitHub 上不存在的本地 commit。请改用本仓库当前 `output/windows-installer/` 中的新包；在错误页点 **Repair install** / **Retry**，或删除 `%LOCALAPPDATA%\hermes\hermes-agent\.hermes-bootstrap-complete`（以及失败残留）后重试。新包会走内置 `install.ps1`，并把 Agent 运行时克隆自上游 `main`。
 
 本机构建（替换上一版安装包）可复现：
 
@@ -71,10 +74,10 @@ cd apps\desktop
 npm run dist:win:nsis
 
 # 产物
-#   apps\desktop\release\Hermes-0.17.0-win-x64.exe
+#   apps\desktop\release\Hermes-1.0.0-win-x64.exe
 #   apps\desktop\release\win-unpacked\Hermes.exe
 # 分发给别人时请同步覆盖：
-#   output\windows-installer\Hermes-0.17.0-win-x64.exe
+#   output\windows-installer\Hermes-1.0.0-win-x64.exe
 ```
 
 构建后建议至少做一次冒烟：启动 `win-unpacked\Hermes.exe`，确认进程存活且主界面壁纸为静态图（无动画、无视频）。
@@ -203,35 +206,28 @@ powershell -NoProfile -ExecutionPolicy Bypass -File output\launch-hermes-desktop
 powershell -NoProfile -ExecutionPolicy Bypass -File output\create-desktop-shortcut.ps1
 ```
 
-#### 自定义桌面图标
+#### 自定义桌面图标 / 安装包图标
 
-图标文件位于 `docs/icon/`：
+图标源文件位于 `docs/icon/`；安装包与 exe 图标由脚本同步到 `apps/desktop/assets/`：
 
 | 文件 | 用途 |
 |------|------|
 | `docs/icon/hermes-icon.png` | 图标源文件（替换此 PNG 即可换图标） |
-| `docs/icon/hermes-icon.ico` | Windows 快捷方式实际使用的图标 |
+| `docs/icon/hermes-icon.ico` | Windows 桌面快捷方式图标 |
+| `apps/desktop/assets/icon.ico` / `icon.png` | NSIS 安装包与 `Hermes.exe` 图标 |
+| `apps/desktop/public/apple-touch-icon.png` | 应用窗口图标 |
 
 **更换图标（3 步）：**
 
 1. 用新图片覆盖 `docs/icon/hermes-icon.png`（建议正方形，≥ 256×256）
-2. 重新生成 `.ico` 并刷新桌面快捷方式：
+2. 重新生成各格式图标并刷新桌面快捷方式：
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File output\regenerate-icon.ps1
 ```
 
-3. 若桌面图标未立即更新，可右键快捷方式 → **属性** → **更改图标** → 浏览到 `docs\icon\hermes-icon.ico`，或注销/重启资源管理器
-
-也可手动分步执行：
-
-```powershell
-# 仅重新生成 .ico（需已安装 Pillow，项目 .venv 中自带）
-.\.venv\Scripts\python.exe -c "from PIL import Image; img=Image.open('docs/icon/hermes-icon.png').convert('RGBA'); img.save('docs/icon/hermes-icon.ico', sizes=[(256,256),(128,128),(64,64),(48,48),(32,32),(16,16)])"
-
-# 仅刷新桌面快捷方式（读取 docs/icon/hermes-icon.ico）
-powershell -NoProfile -ExecutionPolicy Bypass -File output\create-desktop-shortcut.ps1
-```
+3. 若要让安装包也带上新图标，再打一次包：`cd apps\desktop; npm run dist:win:nsis`  
+   桌面快捷方式若未立即更新，可右键 → **属性** → **更改图标** → 浏览到 `docs\icon\hermes-icon.ico`，或注销/重启资源管理器
 
 #### 方式 B：终端版（TUI）
 
@@ -351,7 +347,7 @@ RuyiHermesAgent/
 ├── optional-skills/            # 可选技能
 │
 ├── apps/
-│   ├── desktop/                # ★ Electron 桌面应用（v0.17.0，本仓库定制静态壁纸）
+│   ├── desktop/                # ★ Electron 桌面应用（v1.0.0，本仓库定制静态壁纸）
 │   │   └── public/wallpaper/1920844561/wallpaper.jpg
 │   ├── shared/                 #   共享 TS 类型与客户端
 │   └── bootstrap-installer/    #   Tauri 安装向导

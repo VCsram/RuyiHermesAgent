@@ -2,7 +2,7 @@
   "name": "hermes",
   "productName": "Hermes",
   "private": true,
-  "version": "0.17.0",
+  "version": "1.0.0",
   "description": "Native desktop shell for Hermes Agent.",
   "author": "Nous Research",
   "type": "module",
@@ -184,6 +184,14 @@
       {
         "from": "assets/icon.ico",
         "to": "icon.ico"
+      },
+      {
+        "from": "../../scripts/install.ps1",
+        "to": "bootstrap/install.ps1"
+      },
+      {
+        "from": "../../scripts/install.sh",
+        "to": "bootstrap/install.sh"
       }
     ],
     "asar": true,
@@ -257,6 +265,10 @@
       "perMachine": false,
       "shortcutName": "Hermes",
       "uninstallDisplayName": "Hermes",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
       "warningsAsErrors": false
     }
   }
