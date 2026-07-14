@@ -48,6 +48,7 @@ apps/desktop/public/wallpaper/1920844561/wallpaper.jpg
 | **分发目录** | 安装包拷贝到 `output/windows-installer/`，方便直接发给他人，无需再配开发环境 |
 | **国内镜像（本机构建机）** | pip / npm / Electron / electron-builder 可走清华 / npmmirror，加快依赖与二进制下载 |
 | **首启 Bootstrap 可装** | Fork / 本地脏树打包时，不再把 `install.ps1` 钉到 GitHub 上不存在的本地 SHA（会 404）。安装包内置 `resources/bootstrap/install.ps1`，并把 Agent 运行时钉到上游 `main` tip |
+| **一键启动脚本** | 除安装包 exe 外，仓库根目录提供 [`启动桌面端.bat`](启动桌面端.bat)，克隆/拉代码后本机双击即可启动桌面端（需已安装依赖并构建过一次） |
 
 ### 给别人用：直接装桌面端
 
@@ -57,6 +58,7 @@ apps/desktop/public/wallpaper/1920844561/wallpaper.jpg
 |------|------|
 | [`output/windows-installer/Hermes-1.0.0-win-x64.exe`](output/windows-installer/Hermes-1.0.0-win-x64.exe) | **推荐** NSIS 安装包（约 114 MB） |
 | `apps/desktop/release/win-unpacked/Hermes.exe` | 免安装解压目录版（体积更大，适合本机试跑） |
+| [`启动桌面端.bat`](启动桌面端.bat) | **本仓一键启动**（开发态，不装 exe；需本机已 `npm install` 且桌面端构建过） |
 
 > 未做代码签名时，SmartScreen 可能提示「未知发布者」，选择仍要运行即可。包内已含静态 `wallpaper.jpg`；聊天主界面背景即上文截图效果。
 >
@@ -188,10 +190,13 @@ Copy-Item workspace\.env.example workspace\.env
   <img src="docs/icon/hermes-icon.png" alt="Hermes 图标" width="72">
 </p>
 
-双击桌面 **Hermes** 快捷方式（使用上方自定义图标），或运行：
+双击仓库根目录 **[`启动桌面端.bat`](启动桌面端.bat)**（推荐），或桌面 **Hermes** 快捷方式，或运行：
 
 ```powershell
-# 双击启动（无终端窗口）
+# 仓库根目录一键启动
+.\启动桌面端.bat
+
+# 或直接调用 output 内脚本
 output\launch-hermes-desktop.bat
 
 # 或 PowerShell
@@ -321,9 +326,10 @@ RuyiHermesAgent/
 │   ├── skills/                 #   用户自建技能
 │   └── smoke-test.ps1          #   落地自检脚本
 │
+├── 启动桌面端.bat              # ★ 一键启动桌面端（除安装 exe 外的入口）
 ├── output/                     # ★ Agent 生成物 + 桌面启动脚本
 │   ├── windows-installer/      #   可分发的 Windows NSIS 安装包（含静态壁纸桌面端）
-│   ├── launch-hermes-desktop.bat   # 双击启动桌面版
+│   ├── launch-hermes-desktop.bat   # 双击启动桌面版（被根目录 bat 调用）
 │   ├── launch-hermes-desktop.ps1   # PowerShell 启动桌面版
 │   ├── create-desktop-shortcut.ps1 # 创建桌面快捷方式
 │   ├── regenerate-icon.ps1         # PNG → ICO 并刷新快捷方式
