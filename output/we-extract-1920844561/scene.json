@@ -1,0 +1,78 @@
+{
+	"camera" : 
+	{
+		"center" : "0.000 0.000 0.000",
+		"eye" : "0.000 0.000 1.000",
+		"up" : "0.000 1.000 0.000"
+	},
+	"general" : 
+	{
+		"ambientcolor" : "0.300 0.300 0.300",
+		"bloom" : false,
+		"bloomstrength" : 2.0,
+		"bloomthreshold" : 0.64999997615814209,
+		"camerafade" : true,
+		"cameraparallax" : false,
+		"cameraparallaxamount" : 0.5,
+		"cameraparallaxdelay" : 0.10000000149011612,
+		"cameraparallaxmouseinfluence" : 0.0,
+		"camerapreview" : true,
+		"camerashake" : false,
+		"camerashakeamplitude" : 0.5,
+		"camerashakeroughness" : 1.0,
+		"camerashakespeed" : 3.0,
+		"clearcolor" : "0.700 0.700 0.700",
+		"clearenabled" : true,
+		"farz" : 10000.0,
+		"fov" : 50.0,
+		"nearz" : 0.0099999997764825821,
+		"orthogonalprojection" : 
+		{
+			"height" : 2700,
+			"width" : 4800
+		},
+		"skylightcolor" : "0.300 0.300 0.300"
+	},
+	"objects" : 
+	[
+		{
+			"angles" : "0.000 0.000 0.000",
+			"colorBlendMode" : 0,
+			"copybackground" : true,
+			"effects" : 
+			[
+				{
+					"file" : "effects/waterripple/effect.json",
+					"id" : 11,
+					"name" : "",
+					"passes" : 
+					[
+						{
+							"constantshadervalues" : 
+							{
+								"animationspeed" : 0.029999999999999999,
+								"ratio" : 0.10000000000000001,
+								"ripplestrength" : 0.029999999999999999,
+								"scale" : 0.20000000000000001
+							},
+							"id" : 12,
+							"textures" : [ null, "util/white", "effects/waterripplenormal" ]
+						}
+					],
+					"visible" : true
+				}
+			],
+			"id" : 7,
+			"image" : "models/2da33ad700d125b0e37039c5b840c313_2_1_art.json",
+			"locktransforms" : true,
+			"name" : "2da33ad700d125b0e37039c5b840c313_2_1_art",
+			"origin" : "2400.000 1350.000 0.000",
+			"parallaxDepth" : "1.000 1.000",
+			"perspective" : false,
+			"scale" : "1.000 1.000 1.000",
+			"size" : "4800.000 2700.000",
+			"solid" : true,
+			"visible" : true
+		}
+	]
+}

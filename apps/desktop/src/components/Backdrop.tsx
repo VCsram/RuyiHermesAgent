@@ -1,27 +1,10 @@
 import { Leva, useControls } from 'leva'
-import { type CSSProperties, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
-const BLEND_MODES = [
-  'normal',
-  'multiply',
-  'screen',
-  'overlay',
-  'darken',
-  'lighten',
-  'color-dodge',
-  'color-burn',
-  'hard-light',
-  'soft-light',
-  'difference',
-  'exclusion',
-  'hue',
-  'saturation',
-  'color',
-  'luminosity'
-] as const
-
-type BlendMode = (typeof BLEND_MODES)[number]
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
+
+/** WE 包抽出的静态壁纸静帧。 */
+const WALLPAPER_IMAGE = assetPath('wallpaper/1920844561/wallpaper.jpg')
 
 export function Backdrop() {
   const [controlsOpen, setControlsOpen] = useState(false)
@@ -64,21 +47,17 @@ export function Backdrop() {
     document.documentElement.style.setProperty('--radius-scalar', String(shape.radiusScalar))
   }, [shape.radiusScalar])
 
-  const statue = useControls(
-    'Backdrop / Statue',
+  const wallpaper = useControls(
+    'Backdrop / Wallpaper',
     {
       enabled: { value: true, label: 'on' },
-      opacity: { value: 0.025, min: 0, max: 1, step: 0.005 },
-      blendMode: { value: 'difference' as BlendMode, options: BLEND_MODES, label: 'blend' },
-      invert: { value: true, label: 'invert color' },
-      saturate: { value: 1, min: 0, max: 3, step: 0.05, label: 'saturate' },
-      brightness: { value: 1, min: 0, max: 2, step: 0.05, label: 'brightness' },
-      objectPosition: {
-        value: 'top left',
+      opacity: { value: 1, min: 0, max: 1, step: 0.01 },
+      position: {
+        value: 'center',
         options: ['top left', 'top right', 'bottom left', 'bottom right', 'center', 'top', 'bottom', 'left', 'right'],
         label: 'position'
       },
-      scale: { value: 160, min: 100, max: 300, step: 5, label: 'height (dvh)' }
+      scrim: { value: 0.55, min: 0, max: 0.92, step: 0.01, label: 'scrim' }
     },
     { collapsed: true }
   )
@@ -87,24 +66,22 @@ export function Backdrop() {
     <>
       <Leva collapsed hidden={!import.meta.env.DEV || !controlsOpen} titleBar={{ title: 'backdrop', drag: true }} />
 
-      {statue.enabled && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-2"
-          style={{
-            mixBlendMode: statue.blendMode as CSSProperties['mixBlendMode'],
-            opacity: statue.opacity
-          }}
-        >
+      {wallpaper.enabled && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <img
             alt=""
-            className="w-auto min-w-dvw object-cover"
+            className="absolute inset-0 size-full object-cover"
             fetchPriority="low"
-            src={assetPath('ds-assets/filler-bg0.jpg')}
+            src={WALLPAPER_IMAGE}
             style={{
-              height: `${statue.scale}dvh`,
-              objectPosition: statue.objectPosition,
-              filter: `invert(calc(${statue.invert ? 1 : 0} * var(--backdrop-invert-mul, 1))) saturate(${statue.saturate}) brightness(${statue.brightness})`
+              opacity: wallpaper.opacity,
+              objectPosition: wallpaper.position
+            }}
+          />
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `color-mix(in srgb, var(--ui-bg-chrome) ${Math.round(wallpaper.scrim * 100)}%, transparent)`
             }}
           />
         </div>

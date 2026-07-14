@@ -9,17 +9,87 @@
 | Python | 3.11.x |
 | Node.js | ≥ 20 |
 
+---
+
+## 本仓库亮点：定制静态壁纸桌面端
+
+这不是上游默认的纯色/轻量背景桌面端，而是在官方 **Hermes Desktop**（Electron）之上做了视觉定制后的版本：**聊天主界面整屏铺开一张静态二次元壁纸**，侧边栏与输入区半透明叠在壁纸之上，首屏即可识别为本仓库的「有壁纸」体验。
+
 <p align="center">
-  <img src="docs/icon/hermes-icon.png" alt="Hermes 桌面图标" width="128">
+  <img src="docs/screenshots/desktop-wallpaper-hero.png" alt="RuyiHermesAgent 桌面端 — 静态壁纸主界面" width="92%">
   <br>
-  <sub>桌面快捷方式图标 · 双击即可启动</sub>
+  <sub>桌面端主界面：静态壁纸全铺 · 半透明侧栏 / 输入条 · 会话与网关状态可见</sub>
+</p>
+
+### 界面一眼能看到什么
+
+| 区域 | 说明 |
+|------|------|
+| **全屏壁纸** | 日式庭院风插画静帧（白发角色 + 蓝花 / 金阁寺背景），**不再播放视频、也不做 Ken Burns 推拉动画**，打开即定格，不占解码、不闪动 |
+| **品牌区** | 居中 **HERMES AGENT** 与一句英文导语，引导「提问 / 贴报错 / 指向仓库」 |
+| **左侧边栏** | 半透明导航：新建会话、Capabilities、Messaging、Artifacts；下方 PINNED / SESSIONS 列表 |
+| **输入区** | 底部圆角输入框（占位如 *What should we tackle?*），旁侧显示当前模型（如 DeepSeek V4 Pro）与语音等控件 |
+| **状态栏** | 左下 Gateway / Agents / Cron 就绪态；右下桌面版版本信息 |
+
+壁纸资源位于：
+
+```
+apps/desktop/public/wallpaper/1920844561/wallpaper.jpg
+```
+
+渲染入口：`apps/desktop/src/components/Backdrop.tsx`（仅静态 `<img>` + 半透明遮罩 `scrim`，开发模式可用 `Shift+Y` 打开 Leva 调透明度/位置）。
+
+### 相对上游 / 旧版改了什么
+
+| 改动 | 详情 |
+|------|------|
+| **静态壁纸** | 去掉 `wallpaper.mp4` 视频优先逻辑；去掉 CSS `wallpaper-kenburns` 动画；有图即静帧显示 |
+| **Windows 安装包** | 用 `apps/desktop` 的 `npm run dist:win:nsis` 打出 NSIS 安装程序，并做 exe 冒烟启动验收 |
+| **分发目录** | 安装包拷贝到 `output/windows-installer/`，方便直接发给他人，无需再配开发环境 |
+| **国内镜像（本机构建机）** | pip / npm / Electron / electron-builder 可走清华 / npmmirror，加快依赖与二进制下载 |
+
+### 给别人用：直接装桌面端
+
+把下面的安装包拷到对方 Windows 电脑，双击安装即可（首次启动会引导配置模型 / API；需能访问网络）：
+
+| 文件 | 说明 |
+|------|------|
+| [`output/windows-installer/Hermes-0.17.0-win-x64.exe`](output/windows-installer/Hermes-0.17.0-win-x64.exe) | **推荐** NSIS 安装包（约 114 MB） |
+| `apps/desktop/release/win-unpacked/Hermes.exe` | 免安装解压目录版（体积更大，适合本机试跑） |
+
+> 未做代码签名时，SmartScreen 可能提示「未知发布者」，选择仍要运行即可。包内已含静态 `wallpaper.jpg`；聊天主界面背景即上文截图效果。
+
+本机构建（替换上一版安装包）可复现：
+
+```powershell
+# 仓库根目录；仅当前会话使用国内 Electron 镜像
+$env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
+$env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-builder-binaries/"
+$env:CSC_IDENTITY_AUTO_DISCOVERY = "false"
+
+cd apps\desktop
+npm run dist:win:nsis
+
+# 产物
+#   apps\desktop\release\Hermes-0.17.0-win-x64.exe
+#   apps\desktop\release\win-unpacked\Hermes.exe
+# 分发给别人时请同步覆盖：
+#   output\windows-installer\Hermes-0.17.0-win-x64.exe
+```
+
+构建后建议至少做一次冒烟：启动 `win-unpacked\Hermes.exe`，确认进程存活且主界面壁纸为静态图（无动画、无视频）。
+
+<p align="center">
+  <img src="docs/icon/hermes-icon.png" alt="Hermes 桌面图标" width="96">
+  <br>
+  <sub>桌面快捷方式图标 · 本机开发态也可用快捷方式 / 脚本一键启动</sub>
 </p>
 
 ---
 
-## 运行截图
+## 运行截图（更多）
 
-### 桌面版（推荐）
+### 桌面版（会话与文件）
 
 原生窗口，侧边栏会话管理、流式工具输出、文件浏览，无需终端。
 
@@ -219,12 +289,17 @@ cd ..\..
 powershell -NoProfile -ExecutionPolicy Bypass -File output\create-desktop-shortcut.ps1
 ```
 
-打包 Windows 安装程序（可选）：
+打包 Windows 安装程序（**含静态壁纸桌面端**，推荐 NSIS）：
 
 ```powershell
 cd apps\desktop
-npm run dist:win    # 生成 NSIS / MSI 安装包
+$env:ELECTRON_MIRROR = "https://npmmirror.com/mirrors/electron/"
+$env:ELECTRON_BUILDER_BINARIES_MIRROR = "https://npmmirror.com/mirrors/electron-builder-binaries/"
+$env:CSC_IDENTITY_AUTO_DISCOVERY = "false"
+npm run dist:win:nsis   # 仅 NSIS；或 npm run dist:win 同时打 NSIS + MSI
 ```
+
+产物与分发说明见文首 **「本仓库亮点：定制静态壁纸桌面端」**；分发副本目录：`output/windows-installer/`。
 
 ---
 
@@ -251,6 +326,7 @@ RuyiHermesAgent/
 │   └── smoke-test.ps1          #   落地自检脚本
 │
 ├── output/                     # ★ Agent 生成物 + 桌面启动脚本
+│   ├── windows-installer/      #   可分发的 Windows NSIS 安装包（含静态壁纸桌面端）
 │   ├── launch-hermes-desktop.bat   # 双击启动桌面版
 │   ├── launch-hermes-desktop.ps1   # PowerShell 启动桌面版
 │   ├── create-desktop-shortcut.ps1 # 创建桌面快捷方式
@@ -262,6 +338,7 @@ RuyiHermesAgent/
 │   │   ├── hermes-icon.png     #   图标源文件
 │   │   └── hermes-icon.ico     #   Windows 快捷方式用
 │   └── screenshots/            # README 运行截图
+│       └── desktop-wallpaper-hero.png  # 静态壁纸桌面端主界面
 │
 ├── agent/                      # Agent 核心运行时（对话循环、工具调用、记忆）
 ├── hermes_cli/                 # CLI 主包（hermes 命令、gateway、cron、doctor…）
@@ -274,7 +351,8 @@ RuyiHermesAgent/
 ├── optional-skills/            # 可选技能
 │
 ├── apps/
-│   ├── desktop/                # ★ Electron 桌面应用（v0.17.0）
+│   ├── desktop/                # ★ Electron 桌面应用（v0.17.0，本仓库定制静态壁纸）
+│   │   └── public/wallpaper/1920844561/wallpaper.jpg
 │   ├── shared/                 #   共享 TS 类型与客户端
 │   └── bootstrap-installer/    #   Tauri 安装向导
 ├── web/                        # Dashboard Web UI
